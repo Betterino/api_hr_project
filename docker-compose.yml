@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # PostgreSQL
+  postgres:
+    image: postgres:15
+    container_name: hr_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hr_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-EXEC", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hr_network
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: hr_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hr_network
+
+  # Основной API
+  api:
+    build: ./api
+    container_name: hr_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/hr_db
+      RABBITMQ_URL: rabbitmq
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-key}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hr_network
+    command: >
+      sh -c "
+        sleep 5 &&
+        uvicorn main:app --host 0.0.0.0 --port 8000
+      "
+
+  # Consumer (обработка очереди)
+  consumer:
+    build: ./api
+    container_name: hr_consumer
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/hr_db
+      RABBITMQ_URL: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - hr_network
+    command: python consumer_standalone.py
+
+  # Сервис интеграции HH
+  integration-hh:
+    build: ./integration-hh
+    container_name: hr_integration_hh
+    ports:
+      - "8001:8001"
+    environment:
+      RABBITMQ_URL: rabbitmq
+      HH_API_KEY: ${HH_API_KEY:-secret-key-123}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hr_network
+
+  # Сервис уведомлений
+  notifications:
+    build: ./notifications
+    container_name: hr_notifications
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      - api
+    networks:
+      - hr_network
+
+volumes:
+  postgres_data:
+
+networks:
+  hr_network:
+    driver: bridge

@@ -1,0 +1,5 @@
+requests==2.31.0к
+schedule==1.2.0
+pytz==2023.3
+pydantic-settings==2.1.0
+python-dotenv==1.0.0
