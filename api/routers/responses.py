@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 import models
 import schemas
@@ -28,8 +29,7 @@ def get_managers_for_notifications(db: Session = Depends(get_db)):
     
     result = []
     for user in users:
-        new_count = db.query(models.ResponseDB).filter
-        (
+        new_count = db.query(models.ResponseDB).filter(
             models.ResponseDB.manager_id == user.id,
             models.ResponseDB.status == "N"
         ).count()
@@ -56,7 +56,7 @@ async def delete_Response(id: int, db: Session = Depends(get_db),user: schemas.R
         db.commit()
         
 @router.put("/{id}",response_model=schemas.Response)
-async def update_Response(id: int,upVac: schemas.ResponseUpdate, db: Session = Depends(get_db),user: schemas.ReturnLoginUser = user_dependency):
+async def update_Response(id: int, upVac: schemas.ResponseUpdate, db: Session = Depends(get_db),user: schemas.ReturnLoginUser = user_dependency):
     response = db.query(models.ResponseDB).filter(models.ResponseDB.id == id).first()
     if response is None:
         raise HTTPException(status_code=404, detail="No such Response")

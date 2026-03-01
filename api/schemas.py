@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
+
 class User(BaseModel):
     id: int
     username: str
@@ -10,7 +11,6 @@ class UserCreate(BaseModel):
     email: str
     username: str
     password: str
-
 
 class ReturnLoginUser(BaseModel):
     id: int
@@ -63,3 +63,7 @@ class ResponseUpdate(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str

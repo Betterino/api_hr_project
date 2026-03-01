@@ -15,11 +15,7 @@ SECRET_KEY = settings.secret_key
 ALGORITHM = settings.algorithm
 ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
 
-
-
-
 oauth2_bearer =  OAuth2PasswordBearer(tokenUrl="auth/token")
-
 
 def hash_password(password: str) -> str:
     return pbkdf2_sha256.hash(password)

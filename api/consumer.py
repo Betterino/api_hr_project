@@ -1,6 +1,5 @@
 import pika
 import json
-from sqlalchemy.orm import Session
 from database import SessionLocal
 import models
 
@@ -21,7 +20,7 @@ def callback(ch, method, properties, body):
         finally:
             db.close()
     except Exception as e:
-        print(f" [!] Ошибка: {e}")
+        print(f"Ошибка: {e}")
 
 def main():
     connection = pika.BlockingConnection(
