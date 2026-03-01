@@ -2,7 +2,7 @@ import pika
 import json
 from database import SessionLocal
 import models
-
+from config import settings
 def callback(ch, method, properties, body):
     try:
         data = json.loads(body)
@@ -24,7 +24,7 @@ def callback(ch, method, properties, body):
 
 def main():
     connection = pika.BlockingConnection(
-        pika.ConnectionParameters('localhost')
+        pika.ConnectionParameters(settings.rabbitmq_url)
     )
     channel = connection.channel()
     channel.queue_declare(queue='responses', durable=True)

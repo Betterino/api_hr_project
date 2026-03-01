@@ -21,7 +21,7 @@ async def recive_hh_response(data: ResponseData,x_api_key: str = Header(None)):
         )
     
     connection = pika.BlockingConnection(
-    pika.ConnectionParameters('localhost')
+    pika.ConnectionParameters(settings.rabbitmq_url)
     )
     
     channel = connection.channel()

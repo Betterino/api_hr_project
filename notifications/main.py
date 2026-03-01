@@ -5,7 +5,7 @@ import requests
 from config import settings
 API_URL = settings.api_url
 
-def send_notifications(): 
+def send_notifications():
     try:
         response = requests.get(f"{API_URL}/response/notifications/managers")
         managers = response.json()
